@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BlogHub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/feather-icons"></script>
+    <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/animejs/lib/anime.iife.min.js"></script>
+    <style>
+        .gradient-text {
+            background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .blog-card:hover .blog-title {
+            color: #3b82f6;
+        }
+        .active-nav {
+            color: #3b82f6;
+            border-bottom: 2px solid #3b82f6;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans">
+    <div id="root" class="min-h-screen flex flex-col">
+        <!-- Navigation -->
+        <nav class="bg-white shadow-sm sticky top-0 z-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between h-16">
+                    <div class="flex items-center">
+                        <a href="#" onclick="navigateTo('home')" class="flex items-center">
+                            <i data-feather="edit-2" class="text-indigo-600"></i>
+                            <span class="ml-2 text-xl font-bold gradient-text">BlogHub</span>
+                        </a>
+                    </div>
+                    <div class="hidden md:flex items-center space-x-8">
+                        <a href="#" onclick="navigateTo('home')" class="text-gray-700 hover:text-indigo-600 px-1 py-2 text-sm font-medium nav-link" id="home-link">Home</a>
+                        <a href="#" onclick="navigateTo('blogs')" class="text-gray-700 hover:text-indigo-600 px-1 py-2 text-sm font-medium nav-link" id="blogs-link">Blogs</a>
+                        <a href="#" onclick="navigateTo('create')" class="text-gray-700 hover:text-indigo-600 px-1 py-2 text-sm font-medium nav-link" id="create-link">Create</a>
+                        <div id="auth-buttons">
+                            <a href="#" onclick="navigateTo('login')" class="text-gray-700 hover:text-indigo-600 px-3 py-1 text-sm font-medium">Login</a>
+                            <a href="#" onclick="navigateTo('register')" class="bg-indigo-600 text-white px-4 py-1 rounded-md text-sm font-medium hover:bg-indigo-700 transition">Register</a>
+                        </div>
+                        <div id="user-menu" class="hidden">
+                            <div class="relative">
+                                <button id="user-button" class="flex items-center space-x-2 focus:outline-none">
+                                    <span class="text-gray-700 text-sm font-medium" id="username-display"></span>
+                                    <i data-feather="chevron-down" class="text-gray-500 w-4 h-4"></i>
+                                </button>
+                                <div id="dropdown-menu" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-50">
+                                    <a href="#" onclick="navigateTo('profile')" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Profile</a>
+                                    <a href="#" onclick="logout()" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Sign out</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="md:hidden flex items-center">
+                        <button id="mobile-menu-button" class="text-gray-500 hover:text-gray-900 focus:outline-none">
+                            <i data-feather="menu"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <!-- Mobile menu -->
+            <div id="mobile-menu" class="hidden md:hidden bg-white border-t">
+                <div class="px-2 pt-2 pb-3 space-y-1">
+                    <a href="#" onclick="navigateTo('home')" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-indigo-600 hover:bg-gray-50">Home</a>
+                    <a href="#" onclick="navigateTo('blogs')" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-indigo-600 hover:bg-gray-50">Blogs</a>
+                    <a href="#" onclick="navigateTo('create')" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-indigo-600 hover:bg-gray-50">Create</a>
+                    <div class="pt-4 border-t">
+                        <a href="#" onclick="navigateTo('login')" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-indigo-600 hover:bg-gray-50">Login</a>
+                        <a href="#" onclick="navigateTo('register')" class="block px-3 py-2 rounded-md text-base font-medium text-white bg-indigo-600 hover:bg-indigo-700">Register</a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="flex-grow">
+            <!-- Home Page -->
+            <div id="home-page" class="page">
+                <section class="relative bg-white overflow-hidden">
+                    <div class="max-w-7xl mx-auto">
+                        <div class="relative z-10 pb-8 bg-white sm:pb-16 md:pb-20 lg:max-w-2xl lg:w-full lg:pb-28 xl:pb-32">
+                            <div class="pt-10 sm:pt-16 lg:pt-8 lg:pb-14 lg:overflow-hidden">
+                                <div class="mt-10 mx-auto max-w-7xl px-4 sm:mt-12 sm:px-6 md:mt-16 lg:mt-20 lg:px-8 xl:mt-28">
+                                    <div class="sm:text-center lg:text-left">
+                                        <h1 class="text-4xl tracking-tight font-extrabold text-gray-900 sm:text-5xl md:text-6xl">
+                                            <span class="block">Share your</span>
+                                            <span class="block gradient-text">thoughts with world</span>
+                                        </h1>
+                                        <p class="mt-3 text-base text-gray-500 sm:mt-5 sm:text-lg sm:max-w-xl sm:mx-auto md:mt-5 md:text-xl lg:mx-0">
+                                            BlogHub is a platform where you can express your ideas, share knowledge, and connect with like-minded people.
+                                        </p>
+                                        <div class="mt-5 sm:mt-8 sm:flex sm:justify-center lg:justify-start">
+                                            <div class="rounded-md shadow">
+                                                <a href="#" onclick="navigateTo('register')" class="w-full flex items-center justify-center px-8 py-3 border border-transparent text-base font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 md:py-4 md:text-lg md:px-10">
+                                                    Get started
+                                                </a>
+                                            </div>
+                                            <div class="mt-3 sm:mt-0 sm:ml-3">
+                                                <a href="#" onclick="navigateTo('blogs')" class="w-full flex items-center justify-center px-8 py-3 border border-transparent text-base font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 md:py-4 md:text-lg md:px-10">
+                                                    Read blogs
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="lg:absolute lg:inset-y-0 lg:right-0 lg:w-1/2 hidden lg:block">
+                        <img class="h-66 w-full object-cover sm:h-82 md:h-106 lg:w-full" src="/media/img1.jpg" alt="Blogging">
+                    </div>
+                </section>
+
+                    <!-- Featured Blogs -->
+                    <section class="py-12 bg-gray-50">
+                    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                        <div class="lg:text-center">
+                            <h2 class="text-base text-indigo-600 font-semibold tracking-wide uppercase">Recent Posts</h2>
+                            <p class="mt-2 text-3xl leading-8 font-extrabold tracking-tight text-gray-900 sm:text-4xl">
+                                From our community
+                            </p>
+                        </div>
+
+                        <div class="mt-10">
+                            <div class="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3" id="featured-blogs">
+                                <!-- Blogs will be loaded here -->
+                                <div class="blog-card bg-white rounded-lg shadow-md overflow-hidden transition duration-300 hover:shadow-lg">
+                                    <div class="p-6">
+                                        <div class="flex items-center mb-4">
+                                            <div class="flex-shrink-0">
+                                                <div class="h-10 w-10 rounded-full bg-indigo-100 flex items-center justify-center">
+                                                    <i data-feather="user" class="text-indigo-600"></i>
+                                                </div>
+                                            </div>
+                                            <div class="ml-3">
+                                                <p class="text-sm font-medium text-gray-900">Anthony Malawa</p>
+                                                <p class="text-sm text-gray-500">2 days ago</p>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <h3 class="blog-title text-xl font-semibold text-gray-900 mb-2 transition duration-300">Getting Started with React Hooks</h3>
+                                            <p class="text-gray-600 mb-4">Learn how to use React Hooks to simplify your components and manage state more effectively...</p>
+                                            <a href="#" onclick="navigateTo('blog', '1')" class="text-indigo-600 hover:text-indigo-800 text-sm font-medium">Read more →</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Blogs Page -->
+            <div id="blogs-page" class="page hidden">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8">
+                        <h1 class="text-3xl font-bold text-gray-900 mb-4 md:mb-0">All Blog Posts</h1>
+                        <div class="relative w-full md:w-64">
+                            <input type="text" placeholder="Search blogs..." class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                            <i data-feather="search" class="absolute left-3 top-2.5 text-gray-400"></i>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3" id="all-blogs">
+                        <!-- Blogs will be loaded here -->
+                        <div class="blog-card bg-white rounded-lg shadow-md overflow-hidden transition duration-300 hover:shadow-lg">
+                            <div class="p-6">
+                                <div class="flex items-center mb-4">
+                                    <div class="flex-shrink-0">
+                                        <div class="h-10 w-10 rounded-full bg-indigo-100 flex items-center justify-center">
+                                            <i data-feather="user" class="text-indigo-600"></i>
+                                        </div>
+                                    </div>
+                                    <div class="ml-3">
+                                        <p class="text-sm font-medium text-gray-900">Amazing</p>
+                                        <p class="text-sm text-gray-500">2 days ago</p>
+                                    </div>
+                                </div>
+                                <div>
+                                    <h3 class="blog-title text-xl font-semibold text-gray-900 mb-2 transition duration-300">Getting Started with React Hooks</h3>
+                                    <p class="text-gray-600 mb-4">Learn how to use React Hooks to simplify your components and manage state more effectively...</p>
+                                    <a href="#" onclick="navigateTo('blog', '1')" class="text-indigo-600 hover:text-indigo-800 text-sm font-medium">Read more →</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-8 flex justify-center">
+                        <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
+                            <a href="#" class="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
+                                <span class="sr-only">Previous</span>
+                                <i data-feather="chevron-left" class="h-5 w-5"></i>
+                            </a>
+                            <a href="#" aria-current="page" class="z-10 bg-indigo-50 border-indigo-500 text-indigo-600 relative inline-flex items-center px-4 py-2 border text-sm font-medium"> 1 </a>
+                            <a href="#" class="bg-white border-gray-300 text-gray-500 hover:bg-gray-50 relative inline-flex items-center px-4 py-2 border text-sm font-medium"> 2 </a>
+                            <a href="#" class="bg-white border-gray-300 text-gray-500 hover:bg-gray-50 relative inline-flex items-center px-4 py-2 border text-sm font-medium"> 3 </a>
+                            <a href="#" class="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
+                                <span class="sr-only">Next</span>
+                                <i data-feather="chevron-right" class="h-5 w-5"></i>
+                            </a>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Single Blog Page -->
+            <div id="blog-page" class="page hidden">
+                <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+                    <div class="bg-white shadow-md rounded-lg overflow-hidden">
+                        <div class="p-6 sm:p-8">
+                            <h1 class="text-3xl font-bold text-gray-900 mb-2" id="blog-title">Getting Started with React Hooks</h1>
+                            <div class="flex items-center mb-6">
+                                <div class="flex-shrink-0">
+                                    <div class="h-10 w-10 rounded-full bg-indigo-100 flex items-center justify-center">
+                                        <i data-feather="user" class="text-indigo-600"></i>
+                                    </div>
+                                </div>
+                                <div class="ml-3">
+                                    <p class="text-sm font-medium text-gray-900" id="blog-author">Muchacho</p>
+                                    <p class="text-sm text-gray-500" id="blog-date">2 days ago</p>
+                                </div>
+                            </div>
+                            <div class="prose max-w-none" id="blog-content">
+                                <p class="text-gray-700 mb-4">React Hooks are a new addition in React 16.8 that let you use state and other React features without writing a class. This article will introduce you to the basic hooks and show you how to use them in your applications.</p>
+                                <h2 class="text-xl font-semibold text-gray-900 mt-6 mb-3">useState</h2>
+                                <p class="text-gray-700 mb-4">The useState hook is the most basic hook that allows you to add state to your functional components. Here's how you can use it:</p>
+                                <pre class="bg-gray-100 p-4 rounded-md overflow-x-auto mb-4"><code>const [count, setCount] = useState(0);</code></pre>
+                                <p class="text-gray-700 mb-4">This declares a state variable called count, and a function setCount that you can use to update it.</p>
+                                <h2 class="text-xl font-semibold text-gray-900 mt-6 mb-3">useEffect</h2>
+                                <p class="text-gray-700 mb-4">The useEffect hook lets you perform side effects in function components. It serves the same purpose as componentDidMount, componentDidUpdate, and componentWillUnmount in React classes.</p>
+                                <pre class="bg-gray-100 p-4 rounded-md overflow-x-auto mb-4"><code>useEffect(() => {
+    document.title = `You clicked ${count} times`;
+}, [count]);</code></pre>
+                                <p class="text-gray-700">This effect will run after every render, but only if the count has changed since the last render.</p>
+                            </div>
+                            <div class="mt-8 pt-6 border-t border-gray-200">
+                                <div class="flex justify-between items-center">
+                                    <div class="flex space-x-2">
+                                        <button class="text-gray-500 hover:text-gray-700">
+                                            <i data-feather="thumbs-up" class="w-5 h-5"></i>
+                                            <span class="ml-1">24</span>
+                                        </button>
+                                        <button class="text-gray-500 hover:text-gray-700 ml-4">
+                                            <i data-feather="message-square" class="w-5 h-5"></i>
+                                            <span class="ml-1">5</span>
+                                        </button>
+                                    </div>
+                                    <div id="blog-actions" class="hidden">
+                                        <button onclick="editBlog()" class="text-indigo-600 hover:text-indigo-800 text-sm font-medium mr-4">Edit</button>
+                                        <button onclick="deleteBlog()" class="text-red-600 hover:text-red-800 text-sm font-medium">Delete</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Comments Section -->
+                    <div class="mt-8 bg-white shadow-md rounded-lg overflow-hidden">
+                        <div class="p-6 sm:p-8">
+                            <h2 class="text-xl font-semibold text-gray-900 mb-6">Comments</h2>
+                            <div class="mb-6" id="comments-container">
+                                <!-- Comments will be loaded here -->
+                                <div class="mb-6 pb-6 border-b border-gray-200">
+                                    <div class="flex items-start">
+                                        <div class="flex-shrink-0">
+                                            <div class="h-10 w-10 rounded-full bg-indigo-100 flex items-center justify-center">
+                                                <i data-feather="user" class="text-indigo-600"></i>
+                                            </div>
+                                        </div>
+                                        <div class="ml-3">
+                                            <p class="text-sm font-medium text-gray-900">Joy</p>
+                                            <p class="text-sm text-gray-500">1 day ago</p>
+                                            <p class="mt-1 text-gray-700">Great article! Really helped me understand hooks better.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="comment-form">
+                                <textarea class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" rows="3" placeholder="Add a comment..."></textarea>
+                                <div class="mt-2 flex justify-end">
+                                    <button class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+                                        Post Comment
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Create Blog Page -->
+            <div id="create-page" class="page hidden">
+                <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+                    <div class="bg-white shadow-md rounded-lg overflow-hidden">
+                        <div class="p-6 sm:p-8">
+                            <h1 class="text-2xl font-bold text-gray-900 mb-6">Create New Blog Post</h1>
+                            <form id="blog-form">
+                                <div class="mb-6">
+                                    <label for="title" class="block text-sm font-medium text-gray-700 mb-1">Title</label>
+                                    <input type="text" id="title" name="title" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" placeholder="Enter blog title">
+                                </div>
+                                <div class="mb-6">
+                                    <label for="content" class="block text-sm font-medium text-gray-700 mb-1">Content</label>
+                                    <textarea id="content" name="content" rows="12" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" placeholder="Write your blog content here..."></textarea>
+                                </div>
+                                <div class="mb-6">
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Cover Image</label>
+                                    <div class="mt-1 flex items-center">
+                                        <span class="inline-block h-12 w-12 rounded-full overflow-hidden bg-gray-100">
+                                            <i data-feather="image" class="h-full w-full text-gray-300"></i>
+                                        </span>
+                                        <button type="button" class="ml-5 bg-white py-2 px-3 border border-gray-300 rounded-md shadow-sm text-sm leading-4 font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                                            Change
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="flex justify-end">
+                                    <button type="button" onclick="navigateTo('blogs')" class="bg-white py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 mr-3">
+                                        Cancel
+                                    </button>
+                                    <button type="submit" class="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                                        Publish Post
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Edit Blog Page -->
+            <div id="edit-page" class="page hidden">
+                <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+                    <div class="bg-white shadow-md rounded-lg overflow-hidden">
+                        <div class="p-6 sm:p-8">
+                            <h1 class="text-2xl font-bold text-gray-900 mb-6">Edit Blog Post</h1>
+                            <form id="edit-blog-form">
+                                <div class="mb-6">
+                                    <label for="edit-title" class="block text-sm font-medium text-gray-700 mb-1">Title</label>
+                                    <input type="text" id="edit-title" name="title" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" value="Getting Started with React Hooks">
+                                </div>
+                                <div class="mb-6">
+                                    <label for="edit-content" class="block text-sm font-medium text-gray-700 mb-1">Content</label>
+                                    <textarea id="edit-content" name="content" rows="12" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">React Hooks are a new addition in React 16.8 that let you use state and other React features without writing a class. This article will introduce you to the basic hooks and show you how to use them in your applications.
+
+### useState
+
+The useState hook is the most basic hook that allows you to add state to your functional components. Here's how you can use it:
+
+javascript
+const [count, setCount] = useState(0);
+
+
+This declares a state variable called count, and a function setCount that you can use to update it.
+
+### useEffect
+
+The useEffect hook lets you perform side effects in function components. It serves the same purpose as componentDidMount, componentDidUpdate, and componentWillUnmount in React classes.
+
+javascript
+useEffect(() => {
+    document.title = `You clicked ${count} times`;
+}, [count]);
+
+
+This effect will run after every render, but only if the count has changed since the last render.</textarea>
+                                </div>
+                                <div class="mb-6">
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Cover Image</label>
+                                    <div class="mt-1 flex items-center">
+                                        <span class="inline-block h-12 w-12 rounded-full overflow-hidden bg-gray-100">
+                                            <i data-feather="image" class="h-full w-full text-gray-300"></i>
+                                        </span>
+                                        <button type="button" class="ml-5 bg-white py-2 px-3 border border-gray-300 rounded-md shadow-sm text-sm leading-4 font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                                            Change
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="flex justify-end">
+                                    <button type="button" onclick="navigateTo('blog', '1')" class="bg-white py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 mr-3">
+                                        Cancel
+                                    </button>
+                                    <button type="submit" class="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                                        Update Post
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Login Page -->
+            <div id="login-page" class="page hidden">
+                <div class="min-h-full flex flex-col justify-center py-12 sm:px-6 lg:px-8">
+                    <div class="sm:mx-auto sm:w-full sm:max-w-md">
+                        <h2 class="mt-6 text-center text-3xl font-extrabold text-gray-900">Sign in to your account</h2>
+                        <p class="mt-2 text-center text-sm text-gray-600">
+                            Or
+                            <a href="#" onclick="navigateTo('register')" class="font-medium text-indigo-600 hover:text-indigo-500"> register for a new account </a>
+                        </p>
+                    </div>
+
+                    <div class="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
+                        <div class="bg-white py-8 px-4 shadow sm:rounded-lg sm:px-10">
+                            <form class="space-y-6" id="login-form">
+                                <div>
+                                    <label for="email" class="block text-sm font-medium text-gray-700">Email address</label>
+                                    <div class="mt-1">
+                                        <input id="email" name="email" type="email" autocomplete="email" required class="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label for="password" class="block text-sm font-medium text-gray-700">Password</label>
+                                    <div class="mt-1">
+                                        <input id="password" name="password" type="password" autocomplete="current-password" required class="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center">
+                                        <input id="remember-me" name="remember-me" type="checkbox" class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
+                                        <label for="remember-me" class="ml-2 block text-sm text-gray-900"> Remember me </label>
+                                    </div>
+
+                                    <div class="text-sm">
+                                        <a href="#" class="font-medium text-indigo-600 hover:text-indigo-500"> Forgot your password? </a>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <button type="submit" class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">Sign in</button>
+                                </div>
+                            </form>
+
+                            <div class="mt-6">
+                                <div class="relative">
+                                    <div class="absolute inset-0 flex items-center">
+                                        <div class="w-full border-t border-gray-300"></div>
+                                    </div>
+                                    <div class="relative flex justify-center text-sm">
+                                        <span class="px-2 bg-white text-gray-500"> Or continue with </span>
+                                    </div>
+                                </div>
+
+                                <div class="mt-6 grid grid-cols-2 gap-3">
+                                    <div>
+                                        <a href="#" class="w-full inline-flex justify-center py-2 px-4 border border-gray-300 rounded-md shadow-sm bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
+                                            <i data-feather="github" class="w-5 h-5"></i>
+                                        </a>
+                                    </div>
+                                    <div>
+                                        <a href="#" class="w-full inline-flex justify-center py-2 px-4 border border-gray-300 rounded-md shadow-sm bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
+                                            <i data-feather="twitter" class="w-5 h-5"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Register Page -->
+            <div id="register-page" class="page hidden">
+                <div class="min-h-full flex flex-col justify-center py-12 sm:px-6 lg:px-8">
+                    <div class="sm:mx-auto sm:w-full sm:max-w-md">
+                        <h2 class="mt-6 text-center text-3xl font-extrabold text-gray-900">Create a new account</h2>
+                        <p class="mt-2 text-center text-sm text-gray-600">
+                            Or
+                            <a href="#" onclick="navigateTo('login')" class="font-medium text-indigo-600 hover:text-indigo-500"> sign in to your existing account </a>
+                        </p>
+                    </div>
+
+                    <div class="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
+                        <div class="bg-white py-8 px-4 shadow sm:rounded-lg sm:px-10">
+                            <form class="space-y-6" id="register-form">
+                                <div>
+                                    <label for="name" class="block text-sm font-medium text-gray-700">Full Name</label>
+                                    <div class="mt-1">
+                                        <input id="name" name="name" type="text" required class="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label for="email" class="block text-sm font-medium text-gray-700">Email address</label>
+                                    <div class="mt-1">
+                                        <input id="email" name="email" type="email" autocomplete="email" required class="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label for="password" class="block text-sm font-medium text-gray-700">Password</label>
+                                    <div class="mt-1">
+                                        <input id="password" name="password" type="password" autocomplete="new-password" required class="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label for="confirm-password" class="block text-sm font-medium text-gray-700">Confirm Password</label>
+                                    <div class="mt-1">
+                                        <input id="confirm-password" name="confirm-password" type="password" autocomplete="new-password" required class="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center">
+                                    <input id="terms" name="terms" type="checkbox" class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
+                                    <label for="terms" class="ml-2 block text-sm text-gray-900"> I agree to the <a href="#" class="text-indigo-600 hover:text-indigo-500">Terms and Conditions</a> </label>
+                                </div>
+
+                                <div>
+                                    <button type="submit" class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">Register</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profile Page -->
+            <div id="profile-page" class="page hidden">
+                <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+                    <div class="bg-white shadow rounded-lg overflow-hidden">
+                        <div class="px-6 py-8 sm:p-10">
+                            <div class="flex flex-col sm:flex-row items-start sm:items-center">
+                                <div class="flex-shrink-0 mb-4 sm:mb-0 sm:mr-6">
+                                    <div class="h-24 w-24 rounded-full bg-indigo-100 flex items-center justify-center">
+                                        <i data-feather="user" class="text-indigo-600 w-12 h-12"></i>
+                                    </div>
+                                </div>
+                                <div>
+                                    <h1 class="text-2xl font-bold text-gray-900" id="profile-name">Anthony Malawa</h1>
+                                    <p class="text-gray-600 mt-1" id="profile-email">anthonymalawa8@gmail.com</p>
+                                    <p class="text-gray-500 text-sm mt-2">Member since <span id="member-since">June 2025</span></p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="border-t border-gray-200 px-6 py-6 sm:px-10">
+                            <h2 class="text-lg font-medium text-gray-900 mb-4">Personal Information</h2>
+                            <form id="profile-form">
+                                <div class="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6">
+                                    <div class="sm:col-span-3">
+                                        <label for="first-name" class="block text-sm font-medium text-gray-700">First name</label>
+                                        <input type="text" name="first-name" id="first-name" autocomplete="given-name" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+                                    </div>
+
+                                    <div class="sm:col-span-3">
+                                        <label for="last-name" class="block text-sm font-medium text-gray-700">Last name</label>
+                                        <input type="text" name="last-name" id="last-name" autocomplete="family-name" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+                                    </div>
+
+                                    <div class="sm:col-span-4">
+                                        <label for="email" class="block text-sm font-medium text-gray-700">Email address</label>
+                                        <input type="email" name="email" id="email" autocomplete="email" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+                                    </div>
+
+                                    <div class="sm:col-span-6">
+                                        <label for="bio" class="block text-sm font-medium text-gray-700">Bio</label>
+                                        <div class="mt-1">
+                                            <textarea id="bio" name="bio" rows="3" class="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border border-gray-300 rounded-md"></textarea>
+                                        </div>
+                                        <p class="mt-2 text-sm text-gray-500">Write a few sentences about yourself.</p>
+                                    </div>
+                                </div>
+                                <div class="mt-8 flex justify-end">
+                                    <button type="button" class="bg-white py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 mr-3">
+                                        Cancel
+                                    </button>
+                                    <button type="submit" class="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                                        Save
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                        <div class="border-t border-gray-200 px-6 py-6 sm:px-10">
+                            <h2 class="text-lg font-medium text-gray-900 mb-4">My Blog Posts</h2>
+                            <div class="space-y-4" id="user-blogs">
+                                <!-- User's blogs will be loaded here -->
+                                <div class="flex justify-between items-center p-3 border border-gray-200 rounded-md">
+                                    <div>
+                                        <h3 class="text-md font-medium text-gray-900">Getting Started with React Hooks</h3>
+                                        <p class="text-sm text-gray-500">Published 2 days ago</p>
+                                    </div>
+                                    <div class="flex space-x-2">
+                                        <button onclick="navigateTo('edit', '1')" class="text-indigo-600 hover:text-indigo-800 text-sm font-medium">Edit</button>
+                                        <button onclick="deleteBlog('1')" class="text-red-600 hover:text-red-800 text-sm font-medium">Delete</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="bg-white border-t border-gray-200">
+            <div class="max-w-7xl mx-auto py-12 px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
+                    <div>
+                        <h3 class="text-sm font-semibold text-gray-500 tracking-wider uppercase">Company</h3>
+                        <ul class="mt-4 space-y-4">
+                            <li><a href="#" class="text-base text-gray-500 hover:text-gray-900">About</a></li>
+                            <li><a href="#" class="text-base text-gray-500 hover:text-gray-900">Careers</a></li>
+                            <li><a href="#" class="text-base text-gray-500 hover:text-gray-900">Blog</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-semibold text-gray-500 tracking-wider uppercase">Resources</h3>
+                        <ul class="mt-4 space-y-4">
+                            <li><a href="#" class="text-base text-gray-500 hover:text-gray-900">Help Center</a></li>
+                            <li><a href="#" class="text-base text-gray-500 hover:text-gray-900">Community</a></li>
+                            <li><a href="#" class="text-base text-gray-500 hover:text-gray-900">API</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-semibold text-gray-500 tracking-wider uppercase">Legal</h3>
+                        <ul class="mt-4 space-y-4">
+                            <li><a href="#" class="text-base text-gray-500 hover:text-gray-900">Privacy</a></li>
+                            <li><a href="#" class="text-base text-gray-500 hover:text-gray-900">Terms</a></li>
+                            <li><a href="#" class="text-base text-gray-500 hover:text-gray-900">Cookie Policy</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-semibold text-gray-500 tracking-wider uppercase">Connect</h3>
+                        <div class="mt-4 flex space-x-6">
+                            <a href="#" class="text-gray-400 hover:text-gray-500">
+                                <i data-feather="facebook" class="h-6 w-6"></i>
+                            </a>
+                            <a href="#" class="text-gray-400 hover:text-gray-500">
+                                <i data-feather="twitter" class="h-6 w-6"></i>
+                            </a>
+                            <a href="#" class="text-gray-400 hover:text-gray-500">
+                                <i data-feather="instagram" class="h-6 w-6"></i>
+                            </a>
+                            <a href="#" class="text-gray-400 hover:text-gray-500">
+                                <i data-feather="github" class="h-6 w-6"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-12 border-t border-gray-200 pt-8">
+                    <p class="text-base text-gray-400 text-center">&copy; 2025 BlogHub. All rights reserved.</p>
+                </div>
+            </div>
+        </footer>
+    </div>
+</body>
+</html>
